@@ -1,10 +1,8 @@
 class PickupOrder:
-    def __init__(self, number, receipt, store_code, starts_at, ends_at, name, email, phone):
+    def __init__(self, number, receipt, window, name, email, phone):
         self.number = number
         self.receipt = receipt
-        self.store_code = store_code
-        self.starts_at = starts_at
-        self.ends_at = ends_at
+        self.window = window
         self.name = name
         self.email = email
         self.phone = phone

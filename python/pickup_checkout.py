@@ -18,12 +18,12 @@ class PickupCheckout:
         self._member_minimum = member_minimum
         self.orders = {}
 
-    def place_order(self, number, cart, store_code, starts_at, ends_at, name, email, phone):
+    def place_order(self, number, cart, window, name, email, phone):
         if number in self.orders:
             raise ValueError("Order number already exists")
         receipt = self._pricing.quote(cart)
-        self._slots.reserve(store_code, starts_at, ends_at)
-        order = PickupOrder(number, receipt, store_code, starts_at, ends_at, name, email, phone)
+        self._slots.reserve(window)
+        order = PickupOrder(number, receipt, window, name, email, phone)
         self.orders[number] = order
         return order
 
@@ -31,7 +31,7 @@ class PickupCheckout:
         order = self.orders[number]
         if order.status not in {"reserved", "ready"}:
             raise ValueError("Order cannot be cancelled")
-        self._slots.release(order.store_code, order.starts_at, order.ends_at)
+        self._slots.release(order.window)
         order.status = "cancelled"
 
     def can_place_order(self, cart, is_member, is_first_order, voucher):
@@ -47,8 +47,8 @@ class PickupCheckout:
     def format_voucher(self, order):
         return (
             f"Pickup #{order.number} for {order.name}\n"
-            f"Store {order.store_code}\n"
-            f"{order.starts_at:%H:%M} to {order.ends_at:%H:%M}\n"
+            f"Store {order.window.store_code}\n"
+            f"{order.window.starts_at:%H:%M} to {order.window.ends_at:%H:%M}\n"
             f"Total: {order.receipt.total_price():.2f}"
         )
 
@@ -60,10 +60,10 @@ class CounterBoard:
 
     def pending(self, orders, pickup_location):
         store_code, _ = pickup_location.split("/", 1)
-        return [order for order in orders if order.store_code == store_code and order.status == "ready"]
+        return [order for order in orders if order.window.store_code == store_code and order.status == "ready"]
 
     def render(self, order, pickup_location):
-        self._last_window_label = f"{order.starts_at:%H:%M} to {order.ends_at:%H:%M}"
+        self._last_window_label = f"{order.window.starts_at:%H:%M} to {order.window.ends_at:%H:%M}"
         return f"{self._directory.display_name(pickup_location)} | {order.number} | {self._last_window_label}"
 
     def package_summary(self, order):
