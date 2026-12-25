@@ -1,3 +1,6 @@
+from model_objects import ProductUnit
+
+
 
 class ReceiptItem:
     def __init__(self, product, quantity, price, total_price):
@@ -19,6 +22,16 @@ class Receipt:
         for discount in self.discounts:
             total += discount.discount_amount
         return total
+
+    def package_summary(self):
+        packaged = 0
+        kilograms = 0
+        for item in self.items:
+            if item.product.unit == ProductUnit.KILO:
+                kilograms += item.quantity
+            else:
+                packaged += item.quantity
+        return packaged, kilograms
 
     def add_product(self, product, quantity, price, total_price):
         self._items.append(ReceiptItem(product, quantity, price, total_price))

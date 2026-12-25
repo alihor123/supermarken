@@ -1,4 +1,3 @@
-from model_objects import ProductUnit
 from pickup_order import PickupOrder
 
 
@@ -51,13 +50,3 @@ class CounterBoard:
     def render(self, order, pickup_location):
         window_label = f"{order.window.starts_at:%H:%M} to {order.window.ends_at:%H:%M}"
         return f"{self._directory.display_name(pickup_location)} | {order.number} | {window_label}"
-
-    def package_summary(self, order):
-        packaged = 0
-        kilograms = 0
-        for item in order.receipt.items:
-            if item.product.unit == ProductUnit.KILO:
-                kilograms += item.quantity
-            else:
-                packaged += item.quantity
-        return packaged, kilograms
