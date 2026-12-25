@@ -21,7 +21,7 @@ class PickupReminders:
     def notify(self, order, channel):
         if not order.is_ready():
             raise ValueError("Order is not ready")
-        sender = self._channels.get(channel)
+        sender = self._channels.get(channel) if isinstance(channel, str) else None
         if sender is None:
             raise ValueError("Unknown notification channel")
         sender.send_ready(order.contact, order.number)

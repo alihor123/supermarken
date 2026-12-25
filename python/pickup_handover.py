@@ -23,7 +23,7 @@ class HandoverDesk:
     def hand_over(self, order, method, station):
         if not order.is_ready():
             raise ValueError("Order is not ready")
-        handler = self._methods.get(method)
+        handler = self._methods.get(method) if isinstance(method, str) else None
         if handler is None:
             raise ValueError("Unknown handover method")
         message = handler.hand_over(order, station)
