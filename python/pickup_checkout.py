@@ -59,8 +59,10 @@ class CounterBoard:
         self._last_window_label = None
 
     def pending(self, orders, pickup_location):
-        store_code, _ = pickup_location.split("/", 1)
-        return [order for order in orders if order.window.store_code == store_code and order.status == "ready"]
+        return [
+            order for order in orders
+            if order.window.store_code == pickup_location.store_code and order.status == "ready"
+        ]
 
     def render(self, order, pickup_location):
         self._last_window_label = f"{order.window.starts_at:%H:%M} to {order.window.ends_at:%H:%M}"
