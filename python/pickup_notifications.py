@@ -20,7 +20,7 @@ class PickupReminders:
         self._sms_notices = sms_notices
 
     def notify(self, order, channel):
-        if order.status != "ready":
+        if not order.is_ready():
             raise ValueError("Order is not ready")
         if channel == "sms":
             self._sms_notices.notify(order.number, order.contact)

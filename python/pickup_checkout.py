@@ -29,10 +29,10 @@ class PickupCheckout:
 
     def cancel(self, number):
         order = self.orders[number]
-        if order.status not in {"reserved", "ready"}:
+        if not order.can_cancel():
             raise ValueError("Order cannot be cancelled")
         self._slots.release(order.window)
-        order.status = "cancelled"
+        order.mark_cancelled()
 
     def can_place_order(self, cart, is_member, is_first_order, voucher):
         total = self._pricing.quote(cart).total_price()
@@ -61,7 +61,7 @@ class CounterBoard:
     def pending(self, orders, pickup_location):
         return [
             order for order in orders
-            if order.window.store_code == pickup_location.store_code and order.status == "ready"
+            if order.window.store_code == pickup_location.store_code and order.is_ready()
         ]
 
     def render(self, order, pickup_location):

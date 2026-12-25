@@ -22,7 +22,7 @@ class HandoverDesk:
         self._locker = locker
 
     def hand_over(self, order, method, station):
-        if order.status != "ready":
+        if not order.is_ready():
             raise ValueError("Order is not ready")
         if method == "counter":
             message = self._counter.complete(order, station)
@@ -30,7 +30,7 @@ class HandoverDesk:
             message = self._locker.collect(station, order.number)
         else:
             raise ValueError("Unknown handover method")
-        order.status = "collected"
+        order.mark_collected()
         return message
 
 
