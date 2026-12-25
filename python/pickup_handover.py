@@ -2,33 +2,30 @@ class CounterHandover:
     def __init__(self, release_bag):
         self._release_bag = release_bag
 
-    def complete(self, order, counter):
-        self._release_bag(counter, order.number)
-        return f"Collected at counter {counter}"
+    def hand_over(self, order, station):
+        self._release_bag(station, order.number)
+        return f"Collected at counter {station}"
 
 
 class LockerHandover:
     def __init__(self, open_locker):
         self._open_locker = open_locker
 
-    def collect(self, locker_number, order_number):
-        self._open_locker(locker_number, order_number)
-        return f"Collected from locker {locker_number}"
+    def hand_over(self, order, station):
+        self._open_locker(station, order.number)
+        return f"Collected from locker {station}"
 
 
 class HandoverDesk:
     def __init__(self, counter, locker):
-        self._counter = counter
-        self._locker = locker
+        self._methods = {"counter": counter, "locker": locker}
 
     def hand_over(self, order, method, station):
         if not order.is_ready():
             raise ValueError("Order is not ready")
-        if method == "counter":
-            message = self._counter.complete(order, station)
-        elif method == "locker":
-            message = self._locker.collect(station, order.number)
-        else:
+        handler = self._methods.get(method)
+        if handler is None:
             raise ValueError("Unknown handover method")
+        message = handler.hand_over(order, station)
         order.mark_collected()
         return message
