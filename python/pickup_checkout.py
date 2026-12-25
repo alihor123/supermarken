@@ -2,17 +2,9 @@ from model_objects import ProductUnit
 from pickup_order import PickupOrder
 
 
-class PricingDesk:
-    def __init__(self, teller):
-        self._teller = teller
-
-    def quote(self, cart):
-        return self._teller.checks_out_articles_from(cart)
-
-
 class PickupCheckout:
-    def __init__(self, pricing, slots, minimum, member_minimum):
-        self._pricing = pricing
+    def __init__(self, teller, slots, minimum, member_minimum):
+        self._teller = teller
         self._slots = slots
         self._minimum = minimum
         self._member_minimum = member_minimum
@@ -21,7 +13,7 @@ class PickupCheckout:
     def place_order(self, number, cart, window, contact):
         if number in self.orders:
             raise ValueError("Order number already exists")
-        receipt = self._pricing.quote(cart)
+        receipt = self._teller.checks_out_articles_from(cart)
         self._slots.reserve(window)
         order = PickupOrder(number, receipt, window, contact)
         self.orders[number] = order
@@ -35,7 +27,7 @@ class PickupCheckout:
         order.mark_cancelled()
 
     def can_place_order(self, cart, is_member, is_first_order, voucher):
-        total = self._pricing.quote(cart).total_price()
+        total = self._teller.checks_out_articles_from(cart).total_price()
         has_pickup_voucher = voucher == "pickup"
         has_member_exception = is_member and (is_first_order or has_pickup_voucher)
         has_first_order_voucher = is_first_order and has_pickup_voucher
