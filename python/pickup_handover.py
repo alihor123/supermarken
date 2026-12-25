@@ -32,11 +32,3 @@ class HandoverDesk:
             raise ValueError("Unknown handover method")
         order.mark_collected()
         return message
-
-
-class CollectionService:
-    def __init__(self, desk):
-        self._desk = desk
-
-    def collect(self, order, method, station):
-        return self._desk.hand_over(order, method, station)
