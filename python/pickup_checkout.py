@@ -36,15 +36,13 @@ class PickupCheckout:
 
     def can_place_order(self, cart, is_member, is_first_order, voucher):
         total = self._pricing.quote(cart).total_price()
-        if is_member:
-            if is_first_order:
-                return total > 0
-            if voucher == "pickup":
-                return total > 0
-            return total >= self._member_minimum
-        if voucher == "pickup" and is_first_order:
+        has_pickup_voucher = voucher == "pickup"
+        has_member_exception = is_member and (is_first_order or has_pickup_voucher)
+        has_first_order_voucher = is_first_order and has_pickup_voucher
+        if has_member_exception or has_first_order_voucher:
             return total > 0
-        return total >= self._minimum
+        minimum = self._member_minimum if is_member else self._minimum
+        return total >= minimum
 
     def format_voucher(self, order):
         return (
