@@ -41,7 +41,6 @@ class PickupCheckout:
 class CounterBoard:
     def __init__(self, directory):
         self._directory = directory
-        self._last_window_label = None
 
     def pending(self, orders, pickup_location):
         return [
@@ -50,8 +49,8 @@ class CounterBoard:
         ]
 
     def render(self, order, pickup_location):
-        self._last_window_label = f"{order.window.starts_at:%H:%M} to {order.window.ends_at:%H:%M}"
-        return f"{self._directory.display_name(pickup_location)} | {order.number} | {self._last_window_label}"
+        window_label = f"{order.window.starts_at:%H:%M} to {order.window.ends_at:%H:%M}"
+        return f"{self._directory.display_name(pickup_location)} | {order.number} | {window_label}"
 
     def package_summary(self, order):
         packaged = 0
