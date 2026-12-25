@@ -10,21 +10,18 @@ class SmsNotices:
     def __init__(self, send):
         self._send = send
 
-    def notify(self, number, contact):
+    def send_ready(self, contact, number):
         self._send(contact.phone, f"{contact.name}: pickup {number} is ready")
 
 
 class PickupReminders:
     def __init__(self, email_notices, sms_notices):
-        self._email_notices = email_notices
-        self._sms_notices = sms_notices
+        self._channels = {"email": email_notices, "sms": sms_notices}
 
     def notify(self, order, channel):
         if not order.is_ready():
             raise ValueError("Order is not ready")
-        if channel == "sms":
-            self._sms_notices.notify(order.number, order.contact)
-        elif channel == "email":
-            self._email_notices.send_ready(order.contact, order.number)
-        else:
+        sender = self._channels.get(channel)
+        if sender is None:
             raise ValueError("Unknown notification channel")
+        sender.send_ready(order.contact, order.number)
