@@ -2,16 +2,16 @@ class EmailNotices:
     def __init__(self, send):
         self._send = send
 
-    def send_ready(self, name, email, phone, number):
-        self._send(email, f"{name}, order {number} is ready")
+    def send_ready(self, contact, number):
+        self._send(contact.email, f"{contact.name}, order {number} is ready")
 
 
 class SmsNotices:
     def __init__(self, send):
         self._send = send
 
-    def notify(self, phone, number, name, email):
-        self._send(phone, f"{name}: pickup {number} is ready")
+    def notify(self, number, contact):
+        self._send(contact.phone, f"{contact.name}: pickup {number} is ready")
 
 
 class PickupReminders:
@@ -23,8 +23,8 @@ class PickupReminders:
         if order.status != "ready":
             raise ValueError("Order is not ready")
         if channel == "sms":
-            self._sms_notices.notify(order.phone, order.number, order.name, order.email)
+            self._sms_notices.notify(order.number, order.contact)
         elif channel == "email":
-            self._email_notices.send_ready(order.name, order.email, order.phone, order.number)
+            self._email_notices.send_ready(order.contact, order.number)
         else:
             raise ValueError("Unknown notification channel")

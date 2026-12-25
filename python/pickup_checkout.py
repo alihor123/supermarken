@@ -18,12 +18,12 @@ class PickupCheckout:
         self._member_minimum = member_minimum
         self.orders = {}
 
-    def place_order(self, number, cart, window, name, email, phone):
+    def place_order(self, number, cart, window, contact):
         if number in self.orders:
             raise ValueError("Order number already exists")
         receipt = self._pricing.quote(cart)
         self._slots.reserve(window)
-        order = PickupOrder(number, receipt, window, name, email, phone)
+        order = PickupOrder(number, receipt, window, contact)
         self.orders[number] = order
         return order
 
@@ -46,7 +46,7 @@ class PickupCheckout:
 
     def format_voucher(self, order):
         return (
-            f"Pickup #{order.number} for {order.name}\n"
+            f"Pickup #{order.number} for {order.contact.name}\n"
             f"Store {order.window.store_code}\n"
             f"{order.window.starts_at:%H:%M} to {order.window.ends_at:%H:%M}\n"
             f"Total: {order.receipt.total_price():.2f}"
