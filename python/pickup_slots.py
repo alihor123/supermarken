@@ -8,6 +8,13 @@ class PickupWindow:
     starts_at: datetime
     ends_at: datetime
 
+    def overlaps(self, other):
+        return (
+            self.store_code == other.store_code
+            and self.starts_at < other.ends_at
+            and other.starts_at < self.ends_at
+        )
+
 
 class PickupSlots:
     def __init__(self):
@@ -17,11 +24,7 @@ class PickupSlots:
         if window.ends_at <= window.starts_at:
             raise ValueError("Pickup must end after it starts")
         for reserved in self._reserved:
-            if (
-                reserved.store_code == window.store_code
-                and reserved.starts_at < window.ends_at
-                and window.starts_at < reserved.ends_at
-            ):
+            if reserved.overlaps(window):
                 raise ValueError("Pickup slot is occupied")
         self._reserved.add(window)
 
