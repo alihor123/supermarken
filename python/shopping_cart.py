@@ -44,15 +44,15 @@ class ShoppingCart:
             total = bundles * 2 * unit_price + quantity_as_int % 3 * unit_price
             return Discount(product, "3 for 2", -(quantity * unit_price - total))
         if offer.offer_type == SpecialOfferType.TWO_FOR_AMOUNT and quantity_as_int >= 2:
-            total = offer.argument * (quantity_as_int / 2) + quantity_as_int % 2 * unit_price
-            return Discount(product, "2 for " + str(offer.argument), -(unit_price * quantity - total))
+            total = offer.terms.total_for(quantity_as_int / 2) + quantity_as_int % 2 * unit_price
+            return Discount(product, f"2 for {offer.terms.price}", -(unit_price * quantity - total))
         if offer.offer_type == SpecialOfferType.TEN_PERCENT_DISCOUNT:
             return Discount(
-                product, str(offer.argument) + "% off",
-                -quantity * unit_price * offer.argument / 100.0,
+                product, f"{offer.terms.percent}% off",
+                offer.terms.adjustment_for(quantity, unit_price),
             )
         if offer.offer_type == SpecialOfferType.FIVE_FOR_AMOUNT and quantity_as_int >= 5:
             bundles = math.floor(quantity_as_int / 5)
-            total = offer.argument * bundles + quantity_as_int % 5 * unit_price
-            return Discount(product, "5 for " + str(offer.argument), -(unit_price * quantity - total))
+            total = offer.terms.total_for(bundles) + quantity_as_int % 5 * unit_price
+            return Discount(product, f"5 for {offer.terms.price}", -(unit_price * quantity - total))
         return None
