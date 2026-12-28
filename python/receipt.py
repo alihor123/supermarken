@@ -3,11 +3,11 @@ from model_objects import ProductUnit
 
 
 class ReceiptItem:
-    def __init__(self, product, quantity, price):
+    def __init__(self, product, quantity, price, total_price):
         self.product = product
         self.quantity = quantity
         self.price = price
-        self.total_price = quantity * price
+        self.total_price = total_price
 
 
 class Receipt:
@@ -33,8 +33,8 @@ class Receipt:
                 packaged += item.quantity
         return packaged, kilograms
 
-    def add_product(self, product, quantity, price):
-        self._items.append(ReceiptItem(product, quantity, price))
+    def add_product(self, product, quantity, price, total_price):
+        self._items.append(ReceiptItem(product, quantity, price, total_price))
 
     def add_discount(self, discount):
         self._discounts.append(discount)
