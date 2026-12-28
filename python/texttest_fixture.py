@@ -7,7 +7,7 @@ texttest -a sr -d .
 import sys,csv
 from pathlib import Path
 
-from model_objects import Product, SpecialOfferType, ProductUnit
+from model_objects import Offer, Product, SpecialOfferType, ProductUnit
 from receipt_printer import ReceiptPrinter
 from shopping_cart import ShoppingCart
 from teller import Teller
@@ -38,8 +38,9 @@ def read_offers(offers_file, teller):
             name = row['name']
             offerType = SpecialOfferType[row['offer']]
             argument = float(row['argument'])
-            product = teller.product_with_name(name)
-            teller.add_special_offer(offerType, product, argument)
+            product = teller.catalog.products[name]
+            offer = Offer(offerType, product, argument)
+            teller.add_special_offer(offer)
 
 
 def read_basket(cart_file, catalog):

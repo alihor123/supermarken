@@ -1,6 +1,6 @@
 import unittest
 
-from model_objects import Product, SpecialOfferType, ProductUnit
+from model_objects import Offer, Product, SpecialOfferType, ProductUnit
 from shopping_cart import ShoppingCart
 from teller import Teller
 from tests.fake_catalog import FakeCatalog
@@ -16,7 +16,8 @@ class SupermarketTest(unittest.TestCase):
         catalog.add_product(apples, 1.99)
 
         teller = Teller(catalog)
-        teller.add_special_offer(SpecialOfferType.TEN_PERCENT_DISCOUNT, toothbrush, 10.0)
+        offer = Offer(SpecialOfferType.TEN_PERCENT_DISCOUNT, toothbrush, 10.0)
+        teller.add_special_offer(offer)
 
         cart = ShoppingCart()
         cart.add_item_quantity(apples, 2.5)
